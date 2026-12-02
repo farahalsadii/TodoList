@@ -196,6 +196,49 @@ form {
   }
 }
 
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 1000;
+}
+
+.modal {
+
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    width: 350px;
+    max-width: calc(100% - 40px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    
+}
+
+.modal button {
+    
+    box-sizing: border-box;
+    padding: 13px 30px;
+    margin: 5px 25%;
+    cursor: pointer;
+    width: 50%;
+}
+
+.modal h2 {
+    margin-top: 0;
+}
+#confirm{
+  background-color: #2386c8;
+  color: #ffffff;
+}
+#delete{
+  background-color: rgb(251, 67, 67);
+  color: #fff;
+}
 /* Responsive design */
 @media (max-width: 600px) {
   body {

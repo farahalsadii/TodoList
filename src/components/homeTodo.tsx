@@ -1,19 +1,14 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import TodoForm from './TodoForm'
 import TodoList from './TodoList'
-import type { Task } from '../App'
+import { useTodoStore } from '../store/todoStore';
 
-type Props = {
-  tasks: Task[]
-  setTasks: React.Dispatch<React.SetStateAction<Task[]>>
-}
 type Status = "all" | "completed" | "pending"; 
 
-function HomeTodo({ tasks, setTasks }: Props) {
+function HomeTodo() {
+  const tasks = useTodoStore(state => state.tasks)
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [status, setStatus] = useState<Status>('all')
-
-  const lastId = useRef(0);
 
   const filteredTasks = tasks.filter(task => {
 
@@ -29,30 +24,10 @@ function HomeTodo({ tasks, setTasks }: Props) {
   )
  
 
-  function addTask(title: string, time: string) {
-    const newTask: Task = {
-      id: lastId.current + 1,
-      title,
-      time,
-      completed: false
-    }
-    lastId.current +=1 ;
-    setTasks([...tasks, newTask])
-  }
-  function deleteTask(id: number) {
-    setTasks(tasks.filter((task) => task.id !== id))
-  }
-  function completeTask(id: number) {
-    setTasks(tasks.map(task => task.id === id
-      ? { ...task, completed: !task.completed }
-      : task
-    ))
-  }
-
   return (
     <>
       <h1>To do List:</h1>
-      <TodoForm onAddTask={addTask} setSearchTerm={setSearchTerm} setStatus={setStatus}/>
+      <TodoForm setSearchTerm={setSearchTerm} setStatus={setStatus}/>
 
       <input
         type="text"
@@ -73,7 +48,7 @@ function HomeTodo({ tasks, setTasks }: Props) {
       <div style={{ margin: '20px' }}>
         {filteredTasks.length === 0
           ? <p>No tasks found!</p>
-          : <TodoList tasks={filteredTasks} deleteItem={deleteTask} completeItem={completeTask} />
+          : <TodoList tasks={filteredTasks} />
         }
 
       </div>
