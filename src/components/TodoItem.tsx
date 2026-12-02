@@ -1,4 +1,6 @@
-import { Task } from "../App";
+import { useState } from 'react'
+import { useTodoStore } from '../store/todoStore'
+import type { Task } from '../types/task'
 
 type task = {
     task: Task
@@ -8,7 +10,29 @@ type task = {
 
 
 function TodoItem({ task, onDeleteItem, onCompleteItem }: task) {
+    const [showEditModal, setShowEditModal] = useState(false)
+    const [showDeleteModal, setShowDeleteModal] = useState(false)
+    const editTask = useTodoStore(state => state.editTask)
+    const [title, setTitle] = useState('')
+    const [time, setTime] = useState('')
 
+    function handleEdit(id: number){
+        if(!title.trim() || !time) return;
+        editTask(id, title.trim(), time)
+        setShowEditModal(false)
+    }
+    function openEditModal(){
+        setTitle(task.title)
+        setTime(task.time)
+        setShowEditModal(true)
+    }
+    function handleDelete(id: number){
+        onDeleteItem(id)
+        setShowDeleteModal(false)
+    }
+    function openDeleteModal(){
+        setShowDeleteModal(true)
+    }
     return (
         <>
             <tr className={task.completed ? 'completed' : 'pending'}>
@@ -22,10 +46,49 @@ function TodoItem({ task, onDeleteItem, onCompleteItem }: task) {
                         hour12: true
                     })}
                 </td>
-                <td><button onClick={() => onDeleteItem(task.id)}>Delete</button></td>
+                <td><button onClick={openEditModal}>Edit</button></td>
+                <td><button onClick={openDeleteModal}>Delete</button></td>
                 <td>
                     <input type="checkbox" checked={task.completed} onChange={() => onCompleteItem(task.id)} /></td>
             </tr>
+            {showEditModal && (
+                 <div className="modal-overlay">
+                    <div className="modal">
+                        <h2>Edit Task</h2>
+
+                        <p>Update your task details.</p>
+
+                        <p><strong>Task:</strong> <input type='text' onChange={(e) => setTitle(e.target.value)} value={title}/></p>
+                        <p><strong>Time:</strong> <input type='time' onChange={(e) => setTime(e.target.value)} value={time}/></p>
+
+                        <button onClick={() => handleEdit(task.id)} id="confirm">
+                            Save Changes
+                        </button>
+
+                        <button onClick={() => setShowEditModal(false)}>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            )}
+            {showDeleteModal && (
+                 <div className="modal-overlay">
+                    <div className="modal">
+                        <h2>Delete Task</h2>
+
+                        <p>Are you sure you want to delete task {task.id}?</p>
+
+                      
+                        <button onClick={()=> handleDelete(task.id)} id="delete">
+                            Delete
+                        </button>
+
+                        <button onClick={() => setShowDeleteModal(false)} >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            )}
 
         </>
     )

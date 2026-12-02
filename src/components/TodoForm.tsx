@@ -1,34 +1,35 @@
 import { useState } from "react";
+import { useTodoStore } from "../store/todoStore";
 
 type Props = {
-    onAddTask: (title: string, time: string) => void
     setSearchTerm: React.Dispatch<React.SetStateAction<string>>
     setStatus: React.Dispatch<React.SetStateAction<"all" | "completed" | "pending">>
 }
 
-function TodoForm( {onAddTask, setSearchTerm, setStatus}:Props) {
-    const [isSubmitted, setIsSubmitted] = useState(false);
+function TodoForm( { setSearchTerm, setStatus}:Props) {
+    const addTask = useTodoStore(state => state.addTask);
 
     const [title, setTitle] = useState('');
     const [time, setTime] = useState('');
+    const [showModal, setShowModal] = useState(false)
     const isValid = (title.trim() !== '' && time.trim() !== '');
+
+    function confirmTask(){
+        addTask(title, time);
+        
+        setTitle('')
+        setTime('')
+        setShowModal(false)
+    }
 
     function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        setIsSubmitted(true);
-
         if (!isValid) return;
-
-
-        onAddTask(title, time);
-               
-        setTitle('')
-        setTime('')
+        setShowModal(true)       
     }
 
     return (
         <>
-
 
             {
                 <form onSubmit={handleSubmit}>
@@ -44,6 +45,26 @@ function TodoForm( {onAddTask, setSearchTerm, setStatus}:Props) {
                     <button type="submit" id='add' disabled={!isValid}>Add Task</button>
 
                 </form>}
+                {showModal && (
+                    <div className="modal-overlay">
+                    <div className="modal">
+                        <h2>Confirm Task</h2>
+
+                        <p>Are you sure you want to add this task?</p>
+
+                        <p><strong>Task:</strong> {title}</p>
+                        <p><strong>Time:</strong> {time}</p>
+
+                        <button onClick={confirmTask} id="confirm">
+                            Confirm
+                        </button>
+
+                        <button onClick={() => setShowModal(false)} >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+               ) }
         </>
     )
 }

@@ -1,14 +1,14 @@
 
-import type { Task } from '../App';
+import { useTodoStore } from '../store/todoStore';
+import { Task } from '../types/task';
 import TodoItem from './TodoItem';
 
-type tasklist = {
+type Props={
     tasks: Task[]
-    deleteItem: (id: number) => void
-    completeItem: (id: number) => void
 }
-
-function TodoList({ tasks, deleteItem, completeItem }: tasklist) {
+function TodoList({tasks}: Props ) {
+    const completeTask = useTodoStore(state => state.completeTask);
+    const deleteTask = useTodoStore(state => state.deleteTask)
 
     return (
         <>
@@ -17,12 +17,12 @@ function TodoList({ tasks, deleteItem, completeItem }: tasklist) {
                     <th>Id</th>
                     <th>Task Title</th>
                     <th>Task Time</th>
-                    <th colSpan={2}>Options</th>
+                    <th colSpan={3}>Options</th>
                 </tr>
                 {tasks.map((element) => (
                     <>
 
-                        <TodoItem task={element} onDeleteItem={deleteItem} onCompleteItem={completeItem} />
+                        <TodoItem task={element} onDeleteItem={deleteTask} onCompleteItem={completeTask} />
 
 
                     </>
