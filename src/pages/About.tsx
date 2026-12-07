@@ -1,4 +1,6 @@
+import ApiTodos from "../components/fetchTodo/fetchTodo"
+
 function About() {
-    return <h1>This is About Page!</h1>
+    return <ApiTodos />
 }
 export default About

@@ -1,36 +1,26 @@
 import { create } from 'zustand';
-import type { Task } from '../types/task';
+import { persist } from "zustand/middleware";
+import { TodoStore } from '../types/TodoStoreType';
 
-type TodoStore = {
-    tasks: Task[];
-    lastId: number;
 
-    addTask: (title: string, time: string) => void;
-    deleteTask: (id: number) => void;
-    completeTask: (id: number) => void;
-    editTask: (id: number, title: string, time: string) => void;
-};
-
-export const useTodoStore = create<TodoStore>((set) => ({
-
+export const useTodoStore = create<TodoStore>()(persist((set) => ({
     tasks: [],
     lastId: 0,
-    addTask: (title, time) => set((state) => 
-        {
-            const newId = state.lastId + 1;
-        return{
+    addTask: (title, time) => set((state) => {
+        const newId = state.lastId + 1;
+        return {
             lastId: newId,
-              tasks: [
-            ...state.tasks,
-            {
-                id: newId,
-                title,
-                time,
-                completed: false
-            }
-        ]
-    }
-      
+            tasks: [
+                ...state.tasks,
+                {
+                    id: newId,
+                    title,
+                    time,
+                    completed: false
+                }
+            ]
+        }
+
     }),
 
     deleteTask: (id) => set((state) => ({
@@ -45,11 +35,14 @@ export const useTodoStore = create<TodoStore>((set) => ({
         )
     })),
 
-    editTask: (id, title, time) => set((state)=>({
+    editTask: (id, title, time) => set((state) => ({
         tasks: state.tasks.map(task =>
             task.id === id
                 ? { ...task, title: title, time: time }
                 : task
         )
     }))
-}));
+}),
+    {
+        name: 'todo-storage'
+    }));

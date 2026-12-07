@@ -10,7 +10,7 @@ function App() {
     <>
       <div className='navbar'>
 
-        <p className='logo'>MyWebsite</p>
+        <p className='logo'>To Do List</p>
         <nav>
           <NavLink to="/" >Home</NavLink>
           <NavLink to="/about">About</NavLink>

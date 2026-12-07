@@ -15,7 +15,7 @@ function TodoForm( { setSearchTerm, setStatus}:Props) {
     const isValid = (title.trim() !== '' && time.trim() !== '');
 
     function confirmTask(){
-        addTask(title, time);
+        addTask(title.trim(), time);
         
         setTitle('')
         setTime('')
@@ -55,11 +55,13 @@ function TodoForm( { setSearchTerm, setStatus}:Props) {
                         <p><strong>Task:</strong> {title}</p>
                         <p><strong>Time:</strong> {time}</p>
 
-                        <button onClick={confirmTask} id="confirm">
+                        <button onClick={confirmTask} id="confirm" type="button">
                             Confirm
                         </button>
 
-                        <button onClick={() => setShowModal(false)} >
+                        <button 
+                        type="button" 
+                        onClick={() => setShowModal(false)} >
                             Cancel
                         </button>
                     </div>
