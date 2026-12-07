@@ -13,20 +13,26 @@ function TodoList({tasks}: Props ) {
     return (
         <>
             <table>
+                <thead>
                 <tr>
                     <th>Id</th>
                     <th>Task Title</th>
                     <th>Task Time</th>
                     <th colSpan={3}>Options</th>
                 </tr>
+                </thead>
+                <tbody>               
                 {tasks.map((element) => (
                     <>
 
-                        <TodoItem task={element} onDeleteItem={deleteTask} onCompleteItem={completeTask} />
+                        <TodoItem 
+                        key={element.id}
+                        task={element} onDeleteItem={deleteTask} onCompleteItem={completeTask} />
 
 
                     </>
                 ))}
+                </tbody> 
             </table>
         </>
     )

@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { useTodoStore } from '../store/todoStore'
-import type { Task } from '../types/task'
+import { todoTaskProps } from '../types/todoTaskProps'
 
-type task = {
-    task: Task
-    onDeleteItem: (id: number) => void
-    onCompleteItem: (id: number) => void
+function formatTime(time: string): string {
+    return new Date(`1970-01-01T${time}`).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    })
 }
 
-
-function TodoItem({ task, onDeleteItem, onCompleteItem }: task) {
+function TodoItem({ task, onDeleteItem, onCompleteItem }: todoTaskProps) {
     const [showEditModal, setShowEditModal] = useState(false)
     const [showDeleteModal, setShowDeleteModal] = useState(false)
     const editTask = useTodoStore(state => state.editTask)
@@ -40,14 +41,14 @@ function TodoItem({ task, onDeleteItem, onCompleteItem }: task) {
                 <td>{task.title}</td>
 
                 <td>
-                    {new Date(`1970-01-01T${task.time}`).toLocaleTimeString('en-US', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: true
-                    })}
+                    {formatTime(task.time)}
                 </td>
-                <td><button onClick={openEditModal}>Edit</button></td>
-                <td><button onClick={openDeleteModal}>Delete</button></td>
+                <td><button
+                                type="button"
+ onClick={openEditModal}>Edit</button></td>
+                <td><button
+                                type="button"
+ onClick={openDeleteModal}>Delete</button></td>
                 <td>
                     <input type="checkbox" checked={task.completed} onChange={() => onCompleteItem(task.id)} /></td>
             </tr>
@@ -79,11 +80,11 @@ function TodoItem({ task, onDeleteItem, onCompleteItem }: task) {
                         <p>Are you sure you want to delete task {task.id}?</p>
 
                       
-                        <button onClick={()=> handleDelete(task.id)} id="delete">
+                        <button onClick={()=> handleDelete(task.id)} id="delete" type="button">
                             Delete
                         </button>
 
-                        <button onClick={() => setShowDeleteModal(false)} >
+                        <button onClick={() => setShowDeleteModal(false)} type="button">
                             Cancel
                         </button>
                     </div>

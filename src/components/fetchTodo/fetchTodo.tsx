@@ -1,22 +1,22 @@
-import { useEffect, useState } from 'react';
 
-type ApiTodo = {
-    userId: number;
-    id: number;
-    title: string;
-    completed: boolean;
-};
+import { useEffect, useState } from 'react';
+import { ApiTodo } from '../../types/apiTodoType';
 
 function ApiTodos() {
     const [todos, setTodos] = useState<ApiTodo[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [page, setPage] = useState(1);
+    const limit = 10;
 
     useEffect(() => {
         async function getTodos() {
+            setLoading(true);
+            setError(null);
+
             try {
                 const response = await fetch(
-                    'https://jsonplaceholder.typicode.com/todos'
+                    `https://jsonplaceholder.typicode.com/todos?_page=${page}&_limit=${limit}`
                 );
 
                 if (!response.ok) {
@@ -24,8 +24,7 @@ function ApiTodos() {
                 }
 
                 const data: ApiTodo[] = await response.json();
-
-                setTodos(data.slice(0, 30));
+                setTodos(data);
 
             } catch (err) {
                 setError(
@@ -39,33 +38,58 @@ function ApiTodos() {
         }
 
         getTodos();
-    }, []);
+    }, [page]);
 
-    if (loading) {
-        return <p>Loading todos...</p>;
-    }
+    if (loading) return <p>Loading todos...</p>;
+    if (error) return <p>{error}</p>;
 
-    if (error) {
-        return <p>{error}</p>;
-    }
-
-    return ( 
+    return (
         <>
-    <h2 style={{margin:20}}>Todos from API</h2>
-        <div className='apiWrapper'>
-           
+            <h2 style={{ margin: 20 }}>Todos from API</h2>
 
-            {todos.map(todo => (
-                <div key={todo.id} id="apiPost">
-                    <span>{todo.id}</span>
-                    <p>{todo.title}</p>
+            <table className="apiTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
 
-                    <span className={todo.completed ? 'greenPill': 'redPill'}>
-                        {todo.completed ? ' Completed' : ' Pending'}
-                    </span>
-                </div>
-            ))}
-        </div>
+                <tbody>
+                    {todos.map(todo => (
+                        <tr key={todo.id}>
+                            <td>{todo.id}</td>
+                            <td>{todo.title}</td>
+                            <td>
+                                <span className={
+                                    todo.completed ? 'greenPill' : 'redPill'
+                                }>
+                                    {todo.completed ? 'Completed' : 'Pending'}
+                                </span>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+
+            <div className="pagination">
+                <button
+                type="button"
+                    disabled={page === 1}
+                    onClick={() => setPage(page - 1)}
+                >
+                    Previous
+                </button>
+
+                <span>Page {page}</span>
+
+                <button 
+                type="button"
+                onClick={() => setPage(page + 1)}>
+                    Next
+                </button>
+            </div>
         </>
     );
 }
